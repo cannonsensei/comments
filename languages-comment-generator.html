@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Languages — Senior Comment Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ─── Design tokens ─────────────────────────────────────────────────── */
+  :root {
+    --bg:          #f4f5f8;
+    --surface:     #ffffff;
+    --surface2:    #eceef3;
+    --border:      #dde1ea;
+    --border-focus:#041E42;
+    --navy:        #041E42;
+    --navy-mid:    #0a3166;
+    --pink:        #F88BC9;
+    --pink-dark:   #b8428c;
+    --accent:      #041E42;
+    --accent-mid:  #0a3166;
+    --accent-light:#F88BC9;
+    --accent-bg:   #eceef3;
+    --text:        #1a1f2e;
+    --text-mid:    #3d4460;
+    --text-light:  #7a809a;
+    --success:     #1a6635;
+    --success-bg:  #dff0e5;
+    --danger:      #b8428c;
+    --radius:      10px;
+    --radius-sm:   6px;
+    --shadow:      0 2px 12px rgba(4,30,66,0.08);
+    --shadow-lg:   0 4px 24px rgba(4,30,66,0.14);
+    --font-body:   'Montserrat', sans-serif;
+    --font-ui:     'Montserrat', sans-serif;
+  }
+
+  /* ─── Reset & base ───────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 15px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* ─── Header ─────────────────────────────────────────────────────────── */
+  .app-header {
+    background: var(--navy);
+    color: #fff;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 3px solid var(--pink);
+    box-shadow: 0 2px 16px rgba(4,30,66,0.28);
+  }
+  .app-header .logo {
+    height: 54px;
+    width: auto;
+    flex-shrink: 0;
+    filter: brightness(0) invert(1);
+  }
+  .app-header .divider {
+    width: 1px;
+    height: 44px;
+    background: rgba(255,255,255,0.25);
+    flex-shrink: 0;
+  }
+  .app-header h1 {
+    font-family: var(--font-ui);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+  .app-header .subtitle {
+    font-size: 0.72rem;
+    opacity: 0.68;
+    margin-top: 3px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* ─── Tabs ───────────────────────────────────────────────────────────── */
+  .tabs {
+    display: flex;
+    background: var(--navy);
+    padding: 0 32px;
+    border-bottom: 2px solid rgba(255,255,255,0.12);
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    padding: 10px 18px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.18s;
+    letter-spacing: 0.04em;
+    margin-bottom: -2px;
+  }
+  .tab-btn:hover { color: rgba(255,255,255,0.9); }
+  .tab-btn.active {
+    color: #fff;
+    border-bottom-color: var(--pink);
+    font-weight: 600;
+  }
+
+  /* ─── Main layout ────────────────────────────────────────────────────── */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 28px 24px; }
+
+  /* ─── Cards & sections ───────────────────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--navy);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .badge {
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    background: #e8edf7;
+    color: var(--navy);
+    border: 1px solid #b0bdd8;
+    border-radius: 20px;
+    padding: 2px 9px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  /* ─── Form elements ──────────────────────────────────────────────────── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .field input, .field select, .field textarea {
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(4,30,66,0.10);
+  }
+  .field textarea { resize: vertical; min-height: 72px; }
+
+  /* ─── Criteria grid ──────────────────────────────────────────────────── */
+  .criteria-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .criteria-header {
+    background: var(--navy);
+    color: #fff;
+    padding: 11px 18px;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .criteria-header .weight {
+    font-size: 0.75rem;
+    opacity: 0.8;
+    font-family: var(--font-ui);
+  }
+  .criteria-body { padding: 16px 18px; }
+  .criterion-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--surface2);
+  }
+  .criterion-row:last-child { border-bottom: none; }
+  .criterion-label {
+    font-size: 0.85rem;
+    color: var(--text-mid);
+    line-height: 1.45;
+  }
+  .criterion-label strong {
+    display: block;
+    font-size: 0.88rem;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .criterion-label .descriptor {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    font-style: italic;
+  }
+  .mark-input-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 80px;
+  }
+  .mark-input-wrap .mark-of {
+    font-size: 0.7rem;
+    color: var(--text-light);
+  }
+  .mark-input {
+    width: 64px;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 6px 4px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+  .mark-input:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(122,106,82,0.13);
+  }
+  .mark-bar {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    margin-top: 3px;
+    overflow: hidden;
+    width: 100%;
+  }
+  .mark-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--pink);
+    transition: width 0.3s ease;
+  }
+
+  /* ─── Score summary ──────────────────────────────────────────────────── */
+  .score-summary {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: #e8edf7;
+    border: 1px solid #b0bdd8;
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    margin-bottom: 18px;
+  }
+  .score-block {
+    text-align: center;
+    min-width: 70px;
+  }
+  .score-block .val {
+    font-family: var(--font-body);
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--navy);
+    line-height: 1;
+  }
+  .score-block .lbl {
+    font-size: 0.7rem;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .score-divider {
+    width: 1px;
+    height: 40px;
+    background: #b0bdd8;
+  }
+  .score-grade {
+    font-family: var(--font-body);
+    font-size: 2.2rem;
+    font-weight: bold;
+    min-width: 56px;
+    text-align: center;
+    padding: 4px 14px;
+    border-radius: var(--radius-sm);
+    border: 2px solid transparent;
+    transition: all 0.25s;
+  }
+  .score-grade.grade-A { background: #dff0e5; color: #1a6635; border-color: #a8d5b8; }
+  .score-grade.grade-B { background: #e8edf7; color: #041E42; border-color: #b0bdd8; }
+  .score-grade.grade-C { background: #fff6dc; color: #7a5800; border-color: #e8d080; }
+  .score-grade.grade-D { background: #fde8d0; color: #7a3800; border-color: #f0b888; }
+  .score-grade.grade-E { background: #fef0f8; color: #b8428c; border-color: #f0b0d8; }
+
+  /* ─── Tags ───────────────────────────────────────────────────────────── */
+  .tags-group { margin-bottom: 12px; }
+  .tags-group-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 7px;
+  }
+  .tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.8rem;
+    padding: 4px 11px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .tag:hover { border-color: var(--navy); color: var(--navy); }
+  .tag.selected {
+    background: #e8edf7;
+    border-color: var(--navy);
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  /* ─── Buttons ────────────────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 9px 20px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    transition: all 0.18s;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary {
+    background: var(--pink-dark);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(184,66,140,0.28);
+  }
+  .btn-primary:hover { background: #96337a; box-shadow: 0 4px 14px rgba(184,66,140,0.38); }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--navy);
+    border: 1.5px solid #b0bdd8;
+  }
+  .btn-secondary:hover { background: #e8edf7; }
+  .btn-danger {
+    background: #fff;
+    color: var(--danger);
+    border: 1.5px solid #f0b0d8;
+  }
+  .btn-danger:hover { background: #fef0f8; }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  /* ─── Comment output ─────────────────────────────────────────────────── */
+  .comment-output {
+    background: var(--surface);
+    border: 2px solid var(--navy);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-top: 20px;
+    box-shadow: var(--shadow);
+  }
+  .comment-output-title {
+    font-family: var(--font-body);
+    color: var(--navy);
+    font-size: 1rem;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #commentText {
+    font-family: var(--font-body);
+    font-size: 0.97rem;
+    line-height: 1.75;
+    color: var(--text);
+    white-space: pre-wrap;
+    min-height: 90px;
+    padding: 14px 16px;
+    background: #e8edf7;
+    border: 1px solid #b0bdd8;
+    border-radius: var(--radius-sm);
+    cursor: text;
+  }
+  #commentText:empty::after {
+    content: 'Generated comment will appear here…';
+    color: var(--text-light);
+    font-style: italic;
+  }
+  #commentText[contenteditable="true"]:focus {
+    outline: 2px solid var(--navy);
+    outline-offset: 1px;
+  }
+
+  /* ─── Hints & helpers ────────────────────────────────────────────────── */
+  .hint {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    margin-top: 5px;
+    font-style: italic;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-light);
+    font-style: italic;
+  }
+
+  /* ─── Template editor ────────────────────────────────────────────────── */
+  .tpl-section { margin-bottom: 20px; }
+  .tpl-section-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tpl-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .tpl-item input {
+    flex: 1;
+    font-size: 0.85rem;
+    font-family: var(--font-ui);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+  }
+  .tpl-item input:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 2px rgba(4,30,66,0.10);
+  }
+  .tpl-remove {
+    background: none;
+    border: none;
+    color: var(--text-light);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.15s, background 0.15s;
+  }
+  .tpl-remove:hover { color: var(--pink-dark); background: #fef0f8; }
+  .tpl-add {
+    background: none;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-light);
+    font-size: 0.8rem;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--font-ui);
+  }
+  .tpl-add:hover { border-color: var(--pink-dark); color: var(--pink-dark); background: #fef0f8; }
+
+  /* ─── Toast ──────────────────────────────────────────────────────────── */
+  #toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--navy);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: var(--radius);
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    pointer-events: none;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ─── Loading spinner ────────────────────────────────────────────────── */
+  .spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255,255,255,0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── Responsive ─────────────────────────────────────────────────────── */
+  @media (max-width: 640px) {
+    .app-header { padding: 14px 16px; }
+    .tabs { padding: 0 12px; }
+    .container { padding: 18px 14px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .score-summary { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ Header ═══════════════════════════════════════════════════════════ -->
+<header class="app-header">
+  <img class="logo" src="data:image/png;base64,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" alt="St Aidan's AGS">
+  <div class="divider"></div>
+  <div>
+    <h1>Languages — Senior Comment Generator</h1>
+    <div class="subtitle">Year 11 &amp; 12 &nbsp;·&nbsp; QCAA 2025 v1.3 Syllabuses</div>
+  </div>
+</header>
+
+<!-- ══ Tabs ══════════════════════════════════════════════════════════════ -->
+<nav class="tabs">
+  <button class="tab-btn active" onclick="switchTab('generator')">Comment Generator</button>
+  <button class="tab-btn" onclick="switchTab('templates')">Template Editor</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     TAB: GENERATOR
+═══════════════════════════════════════════════════════════════════════ -->
+<div id="tab-generator" class="tab-panel active">
+<div class="container">
+
+  <!-- Student Info -->
+  <div class="card">
+    <div class="card-title">📋 Student &amp; Assessment Details</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Student Name</label>
+        <input type="text" id="studentName" placeholder="e.g. Yuki Tanaka">
+      </div>
+      <div class="field">
+        <label>Language</label>
+        <select id="language" onchange="onLanguageChange()">
+          <option value="">— Select Language —</option>
+          <option value="Japanese">Japanese</option>
+          <option value="Chinese">Chinese</option>
+          <option value="French">French</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Year Level</label>
+        <select id="yearLevel" onchange="onYearLevelChange()">
+          <option value="">— Select Year —</option>
+          <option value="11">Year 11</option>
+          <option value="12">Year 12</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Assessment</label>
+        <select id="assessment" onchange="onAssessmentChange()">
+          <option value="">— Select Assessment —</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Assessment Item / Task</label>
+        <input type="text" id="assessmentItem" placeholder="e.g. Examination — short response">
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Criteria — dynamically rendered -->
+  <div id="criteriaArea">
+    <div class="empty-state">Select a language, year level and assessment to load criteria.</div>
+  </div>
+
+  <!-- Score summary -->
+  <div class="score-summary" id="scoreSummary" style="display:none">
+    <div class="score-block">
+      <div class="val" id="sumScore">0</div>
+      <div class="lbl">Score</div>
+    </div>
+    <div class="score-divider"></div>
+    <div class="score-block">
+      <div class="val" id="sumTotal">0</div>
+      <div class="lbl">Total</div>
+    </div>
+    <div class="score-divider"></div>
+    <div class="score-block">
+      <div class="val" id="sumPct">—</div>
+      <div class="lbl">Percent</div>
+    </div>
+    <div class="score-divider"></div>
+    <div class="score-grade" id="sumGrade">—</div>
+  </div>
+
+  <!-- Tags / observations -->
+  <div class="card" id="tagsCard" style="display:none">
+    <div class="card-title">🏷️ Observations &amp; Emphases</div>
+    <div id="tagsArea"></div>
+    <div class="field" style="margin-top:14px">
+      <label>Additional observations (optional)</label>
+      <textarea id="teacherNotes" placeholder="Add any specific observations, context or notes to incorporate…"></textarea>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>Improvement / Next Steps Focus</label>
+      <textarea id="improvementFocus" placeholder="Key areas for growth, e.g. 'expand vocabulary range', 'improve pronunciation in spoken tasks'…"></textarea>
+    </div>
+  </div>
+
+  <!-- Generate button -->
+  <div class="btn-row" id="generateRow" style="display:none">
+    <button class="btn btn-primary" id="generateBtn" onclick="generateComment()">
+      ✨ Generate Comment
+    </button>
+    <button class="btn btn-secondary" onclick="fillTest()">🧪 Fill Test Data</button>
+    <button class="btn btn-danger" onclick="clearAll()">✕ Clear All</button>
+  </div>
+
+  <!-- Output -->
+  <div class="comment-output" id="commentOutput" style="display:none">
+    <div class="comment-output-title">
+      <span>Generated Comment</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary" onclick="copyComment()" style="padding:6px 14px;font-size:0.8rem">📋 Copy</button>
+        <button class="btn btn-secondary" onclick="makeEditable()" style="padding:6px 14px;font-size:0.8rem" id="editBtn">✏️ Edit</button>
+      </div>
+    </div>
+    <div id="commentText" contenteditable="false"></div>
+    <p class="hint" style="margin-top:10px">Click Edit to make changes directly in the text above.</p>
+  </div>
+
+</div><!-- /container -->
+</div><!-- /tab-generator -->
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     TAB: TEMPLATES
+═══════════════════════════════════════════════════════════════════════ -->
+<div id="tab-templates" class="tab-panel">
+<div class="container">
+
+  <div class="card">
+    <div class="card-title">✏️ Phrase Banks &amp; Template Customisation</div>
+    <p style="font-size:0.85rem;color:var(--text-mid);margin-bottom:20px">
+      Customise the phrases used in generated comments. Changes are saved automatically in your browser.
+    </p>
+
+    <!-- Opening phrases -->
+    <div class="tpl-section">
+      <div class="tpl-section-title">Opening Phrases (High — A/B)</div>
+      <div id="tpl-opening-high"></div>
+      <button class="tpl-add" onclick="tplAdd('opening-high')">+ Add phrase</button>
+    </div>
+    <div class="tpl-section">
+      <div class="tpl-section-title">Opening Phrases (Mid — C)</div>
+      <div id="tpl-opening-mid"></div>
+      <button class="tpl-add" onclick="tplAdd('opening-mid')">+ Add phrase</button>
+    </div>
+    <div class="tpl-section">
+      <div class="tpl-section-title">Opening Phrases (Low — D/E)</div>
+      <div id="tpl-opening-low"></div>
+      <button class="tpl-add" onclick="tplAdd('opening-low')">+ Add phrase</button>
+    </div>
+
+    <!-- Improvement connectors -->
+    <div class="tpl-section">
+      <div class="tpl-section-title">Improvement Connectors</div>
+      <div id="tpl-improvement"></div>
+      <button class="tpl-add" onclick="tplAdd('improvement')">+ Add phrase</button>
+    </div>
+
+    <!-- Closing phrases -->
+    <div class="tpl-section">
+      <div class="tpl-section-title">Closing / Forward-Looking Phrases</div>
+      <div id="tpl-closing"></div>
+      <button class="tpl-add" onclick="tplAdd('closing')">+ Add phrase</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="saveTpl()">💾 Save Templates</button>
+      <button class="btn btn-danger" onclick="resetTpl()">↺ Reset to Defaults</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div id="toast">✓ Copied to clipboard</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════════════════════ -->
+<script>
+// ─────────────────────────────────────────────────────────────────────────
+// DATA: ISMG Criteria for all assessments
+// Source: QCAA 2025 v1.3 General senior syllabuses — Japanese, Chinese, French
+// (All three languages share identical ISMG structures)
+// ─────────────────────────────────────────────────────────────────────────
+
+const ISMG = {
+  IA1: {
+    name: 'IA1 — Examination: Short Response',
+    weight: '20%',
+    description: 'Analysing language texts in English and in the target language',
+    criteria: [
+      {
+        id: 'ia1_q1',
+        name: 'Analysing texts in English — Question 1',
+        description: 'PACT element 1: drawing conclusions with evidence',
+        maxMark: 3,
+        descriptors: {
+          3: 'draws a valid and well-substantiated conclusion about a PACT element; justifies with two pieces of supporting evidence',
+          2: 'draws a valid conclusion about a PACT element; justifies with one piece of supporting evidence',
+          1: 'identifies relevant evidence from the stimulus',
+          0: 'does not meet any descriptor'
+        }
+      },
+      {
+        id: 'ia1_q2',
+        name: 'Analysing texts in English — Question 2',
+        description: 'PACT element 2: drawing conclusions with evidence',
+        maxMark: 3,
+        descriptors: {
+          3: 'draws a valid and well-substantiated conclusion about a PACT element; justifies with two pieces of supporting evidence',
+          2: 'draws a valid conclusion about a PACT element; justifies with one piece of supporting evidence',
+          1: 'identifies relevant evidence from the stimulus',
+          0: 'does not meet any descriptor'
+        }
+      },
+      {
+        id: 'ia1_q3',
+        name: 'Analysing texts in English — Question 3',
+        description: 'Extended analysis and evaluation with multiple pieces of evidence',
+        maxMark: 4,
+        descriptors: {
+          4: 'draws a valid and well-substantiated conclusion; justifies with three pieces of supporting evidence',
+          3: 'draws a valid conclusion; justifies with two pieces of supporting evidence',
+          2: 'draws a valid conclusion; justifies with one piece of supporting evidence',
+          1: 'identifies relevant evidence from the stimulus',
+          0: 'does not meet any descriptor'
+        }
+      },
+      {
+        id: 'ia1_q4',
+        name: 'Analysing texts in the Target Language — Question 4',
+        description: 'PACT element 3: responding in the target language with evidence',
+        maxMark: 5,
+        descriptors: {
+          '4-5': 'draws a valid and well-substantiated conclusion about a PACT element; justifies with two pieces of evidence; conveys meaning with minor errors',
+          '2-3': 'draws a valid conclusion about a PACT element; justifies with one piece of evidence; conveys meaning with some errors',
+          1: 'identifies relevant evidence from the stimulus in the target language',
+          0: 'does not meet any descriptor'
+        }
+      },
+      {
+        id: 'ia1_q5',
+        name: 'Analysing texts in the Target Language — Question 5',
+        description: 'PACT element 4: responding in the target language with evidence',
+        maxMark: 5,
+        descriptors: {
+          '4-5': 'draws a valid and well-substantiated conclusion about a PACT element; justifies with two pieces of evidence; conveys meaning with minor errors',
+          '2-3': 'draws a valid conclusion about a PACT element; justifies with one piece of evidence; conveys meaning with some errors',
+          1: 'identifies relevant evidence from the stimulus in the target language',
+          0: 'does not meet any descriptor'
+        }
+      }
+    ]
+  },
+  IA2: {
+    name: 'IA2 — Examination: Extended Response',
+    weight: '25%',
+    description: 'Creating written and spoken extended responses in the target language',
+    criteria: [
+      {
+        id: 'ia2_rc',
+        name: 'Creating an extended response — Responding & Creating',
+        description: 'Addresses required focuses related to subject matter',
+        maxMark: 3,
+        descriptors: {
+          3: 'addresses all three different focuses related to the subject matter in the target language',
+          2: 'addresses two of the different focuses in the target language',
+          1: 'addresses one of the different focuses in the target language',
+          0: 'does not meet any descriptor'
+        }
+      },
+      {
+        id: 'ia2_le',
+        name: 'Creating an extended response — Language Elements',
+        description: 'Knowledge and application of characters/vocabulary, grammar and register',
+        maxMark: 6,
+        descriptors: {
+          6: 'constructs meaning with comprehensive and complex knowledge of language elements with minor errors — wide range of characters/vocab, wide range of grammar, consistent register',
+          5: 'constructs meaning with comprehensive knowledge of language elements with minor errors — wide range of characters/vocab, wide range of grammar, register',
+          4: 'constructs meaning with knowledge of language elements with minor errors — range of characters/vocab, range of grammar, register',
+          3: 'constructs meaning with some knowledge of language elements with some errors in characters/vocab, grammar and register',
+          2: 'repetitive use of language elements and vocabulary',
+          1: 'fragmented use of the target language',
+          0: 'does not meet any descriptor'
+        }
+      },
+      {
+        id: 'ia2_comm',
+        name: 'Creating an extended response — Communication',
+        description: 'Selection, sequencing and synthesis of information to justify conclusions',
+        maxMark: 6,
+        descriptors: {
+          6: 'communicates with discerning selection, sequencing and synthesis of information to justify conclusions, ideas and perspectives appropriate to task and text type',
+          5: 'communicates with effective selection, sequencing and synthesis to justify conclusions, ideas and perspectives appropriate to task and text type',
+          4: 'communicates with selection, sequencing and synthesis to justify conclusions, ideas and perspectives appropriate to task and text type',
+          3: 'communicates with some selection and sequencing with some justification of conclusions/ideas/perspectives',
+          2: 'written response with some selection and sequencing of information/ideas',
+          1: 'disjointed use of the target language',
+          0: 'does not meet any descriptor'
+        }
+      },
+      {
+        id: 'ia2_spoken_le',
+        name: 'Exchanging information and ideas — Language Elements (Spoken)',
+        description: 'Vocabulary, grammar, pronunciation/intonation and register in conversation',
+        maxMark: 5,
+        descriptors: {
+          5: 'constructs meaning in response to stimulus with comprehensive knowledge of language elements in a conversation with minor errors — wide vocab, wide grammar, pronunciation and intonation, consistent register',
+          4: 'constructs meaning with knowledge of language elements in a conversation with minor errors — range of vocab, range of grammar, pronunciation and intonation, register',
+          3: 'constructs meaning with some knowledge of language elements with some errors in vocab, grammar, pronunciation and register',
+          2: 'uses some target language in conversation including repetitive use of vocabulary and grammar',
+          1: 'fragmented use of the target language in conversation',
+          0: 'does not meet any descriptor'
+        }
+      },
+      {
+        id: 'ia2_spoken_comm',
+        name: 'Exchanging information and ideas — Communication (Spoken)',
+        description: 'Selection and sequencing of ideas with proficiency and spontaneity',
+        maxMark: 5,
+        descriptors: {
+          5: 'demonstrates discerning selection and sequencing of ideas in an unprepared conversation with proficiency and spontaneity',
+          4: 'demonstrates effective selection and sequencing of ideas in an unprepared conversation with proficiency and spontaneity',
+          3: 'demonstrates selection and sequencing of ideas in an unprepared conversation with some proficiency',
+          2: 'demonstrates fragmented selection and sequencing of ideas, or delivers a rehearsed set of responses',
+          1: 'disjointed use of the target language',
+          0: 'does not meet any descriptor'
+        }
+      }
+    ]
+  },
+  IA3: {
+    name: 'IA3 — Multimodal Presentation and Interview',
+    weight: '30%',
+    description: 'Synthesising stimulus texts and exchanging meaning in a multimodal presentation and spoken interview',
+    criteria: [
+      {
+        id: 'ia3_rc',
+        name: 'Multimodal presentation — Responding & Creating',
+        description: 'Synthesis of stimulus texts and identification of perspectives',
+        maxMark: 3,
+        descriptors: {
+          3: 'synthesises ideas from all three stimulus texts and identifies a range of perspectives including own',
+          2: 'synthesises ideas from two stimulus texts and identifies perspectives including own',
+          1: 'demonstrates some engagement with the stimulus text/s',
+          0: 'does not meet any descriptor'
+        }
+      },
+      {
+        id: 'ia3_le',
+        name: 'Multimodal presentation — Language Elements',
+        description: 'Application of language elements across characters/vocab, grammar and register',
+        maxMark: 6,
+        descriptors: {
+          6: 'constructs meaning with comprehensive and complex knowledge of language elements with minor errors — wide range of characters/vocab, wide range of grammar, consistent register',
+          5: 'constructs meaning with comprehensive knowledge of language elements with minor errors — wide range of characters/vocab, wide range of grammar, register',
+          4: 'constructs meaning with knowledge of language elements with minor errors — range of characters/vocab, range of grammar, register',
+          3: 'constructs meaning with some knowledge of language elements with some errors in characters/vocab, grammar and register',
+          2: 'repetitive use of language elements and vocabulary',
+          1: 'fragmented use of the target language',
+          0: 'does not meet any descriptor'
+        }
+      },
+      {
+        id: 'ia3_comm',
+        name: 'Multimodal presentation — Communication',
+        description: 'Structure, sequence and synthesis of information to convey perspectives',
+        maxMark: 6,
+        descriptors: {
+          6: 'communicates with discerning selection, sequencing and synthesis of information to justify well-developed perspectives and ideas, appropriate to task and context',
+          5: 'communicates with effective selection, sequencing and synthesis to justify perspectives and ideas, appropriate to task and context',
+          4: 'communicates with selection, sequencing and synthesis to justify perspectives and ideas, appropriate to task and context',
+          3: 'communicates with some selection and sequencing with some justification of perspectives/ideas',
+          2: 'some selection and sequencing of information/ideas',
+          1: 'disjointed use of the target language',
+          0: 'does not meet any descriptor'
+        }
+      },
+      {
+        id: 'ia3_int_le',
+        name: 'Interview — Language Elements',
+        description: 'Vocabulary, grammar, pronunciation/intonation and register in the interview',
+        maxMark: 8,
+        descriptors: {
+          '7-8': 'constructs meaning in interview with comprehensive knowledge of language elements with minor errors — wide vocab, wide grammar, pronunciation and intonation, consistent register',
+          '5-6': 'constructs meaning in interview with knowledge of language elements with minor errors — range of vocab, range of grammar, pronunciation and intonation, register',
+          '3-4': 'constructs meaning in interview with some knowledge of language elements with some errors',
+          '1-2': 'uses some target language in interview including repetitive use of vocabulary and grammar',
+          0: 'does not meet any descriptor'
+        }
+      },
+      {
+        id: 'ia3_int_comm',
+        name: 'Interview — Communication',
+        description: 'Proficiency and spontaneity in exchanging meaning during the interview',
+        maxMark: 7,
+        descriptors: {
+          '6-7': 'demonstrates discerning selection and sequencing of ideas in an unprepared interview with proficiency and spontaneity; develops and sustains communication',
+          '4-5': 'demonstrates effective selection and sequencing of ideas in an unprepared interview with proficiency and spontaneity; develops and sustains communication',
+          '2-3': 'demonstrates selection and sequencing of ideas in an unprepared interview with some proficiency',
+          1: 'fragmented or rehearsed use of the target language',
+          0: 'does not meet any descriptor'
+        }
+      }
+    ]
+  },
+  EA: {
+    name: 'EA (Mock) — Examination: Combination Response',
+    weight: '25% (external)',
+    description: 'Combination of receptive (reading/listening) and productive (writing/speaking) skills',
+    criteria: [
+      {
+        id: 'ea_q1',
+        name: 'Receptive skills — Analysing texts in English',
+        description: 'PACT analysis and evaluation of target language stimulus texts in English',
+        maxMark: 10,
+        descriptors: {
+          '9-10': 'draws valid and well-substantiated conclusions about multiple PACT elements; justifies with comprehensive supporting evidence; discerning analysis and evaluation',
+          '7-8': 'draws valid conclusions about PACT elements with effective supporting evidence; effective analysis and evaluation',
+          '5-6': 'draws conclusions about PACT elements with supporting evidence; analysis and evaluation present',
+          '3-4': 'identifies some PACT elements with some evidence; partial analysis',
+          '1-2': 'identifies limited relevant evidence from the stimulus',
+          0: 'does not meet any descriptor'
+        }
+      },
+      {
+        id: 'ea_q2',
+        name: 'Receptive skills — Analysing texts in the Target Language',
+        description: 'PACT analysis and evaluation in the target language',
+        maxMark: 10,
+        descriptors: {
+          '9-10': 'draws valid and well-substantiated conclusions in the target language; justifies with comprehensive evidence; conveys meaning with minor errors',
+          '7-8': 'draws valid conclusions in the target language with effective evidence; conveys meaning with minor errors',
+          '5-6': 'draws conclusions in the target language with some evidence; conveys meaning with some errors',
+          '3-4': 'identifies some evidence in the target language; some errors affecting meaning',
+          '1-2': 'identifies limited evidence in the target language with significant errors',
+          0: 'does not meet any descriptor'
+        }
+      },
+      {
+        id: 'ea_written',
+        name: 'Productive skills — Writing (extended response)',
+        description: 'Language elements and communication in extended written response',
+        maxMark: 10,
+        descriptors: {
+          '9-10': 'comprehensive and complex language elements; discerning selection, sequencing and synthesis; minor errors; highly appropriate to task and text type',
+          '7-8': 'comprehensive language elements; effective selection, sequencing and synthesis; minor errors; appropriate to task and text type',
+          '5-6': 'range of language elements; selection, sequencing and synthesis present; some errors; appropriate to task',
+          '3-4': 'some language elements; some selection and sequencing; errors present',
+          '1-2': 'fragmented use of language elements',
+          0: 'does not meet any descriptor'
+        }
+      },
+      {
+        id: 'ea_spoken',
+        name: 'Productive skills — Speaking (conversation)',
+        description: 'Language elements and communication in spoken conversation',
+        maxMark: 10,
+        descriptors: {
+          '9-10': 'comprehensive vocabulary and grammar; discerning selection and sequencing; proficiency and spontaneity; minor errors in pronunciation, intonation and register',
+          '7-8': 'wide range of vocab and grammar; effective selection and sequencing; proficiency and spontaneity; minor errors',
+          '5-6': 'range of vocab and grammar; selection and sequencing with some proficiency; some errors',
+          '3-4': 'some vocabulary and grammar; fragmented selection and sequencing; errors present',
+          '1-2': 'fragmented use of target language in conversation',
+          0: 'does not meet any descriptor'
+        }
+      }
+    ]
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────────
+// Assessment mapping
+// ─────────────────────────────────────────────────────────────────────────
+const YEAR11_ASSESSMENTS = ['FA1', 'FA2', 'FA3', 'FA4', 'IA1'];
+const YEAR12_ASSESSMENTS = ['IA2', 'IA3', 'EA (Mock)'];
+
+// FA1 → uses IA1 ISMG; FA2/FA3 → IA2; FA4 → EA; IA1 → IA1; IA2→IA2; IA3→IA3; EA→EA
+const ASSESSMENT_ISMG_MAP = {
+  'FA1':      'IA1',
+  'FA2':      'IA2',
+  'FA3':      'IA3',
+  'FA4':      'EA',
+  'IA1':      'IA1',
+  'IA2':      'IA2',
+  'IA3':      'IA3',
+  'EA (Mock)':'EA'
+};
+
+// Default assessment items per ISMG
+const DEFAULT_ITEMS = {
+  IA1: 'Examination — short response',
+  IA2: 'Examination — extended response',
+  IA3: 'Multimodal presentation and interview',
+  EA:  'Examination — combination response'
+};
+
+// ─────────────────────────────────────────────────────────────────────────
+// Default templates
+// ─────────────────────────────────────────────────────────────────────────
+const DEFAULT_TEMPLATES = {
+  'opening-high': [
+    '[Name], you demonstrated [a commendable / an impressive / a strong] understanding of [language] in this assessment.',
+    'You produced [a well-crafted / a highly accomplished / an impressive] response that reflected your developing proficiency in [language].',
+    'This was a polished performance, [Name] — you engaged confidently with the demands of the task.',
+    'You performed with notable confidence and skill throughout this [assessment type].'
+  ],
+  'opening-mid': [
+    '[Name], you demonstrated a satisfactory understanding of [language] in this assessment.',
+    'You engaged with the requirements of the task and produced a response that showed your developing skills in [language].',
+    'This assessment reflected your ongoing development in [language], with a number of competencies clearly emerging.',
+    'You produced a competent response that highlighted your current strengths and areas for growth.'
+  ],
+  'opening-low': [
+    '[Name], you are in the early stages of developing your skills in [language].',
+    'Your response indicated some engagement with the task, though there is significant scope for further development.',
+    'This assessment highlighted areas where targeted support will help you develop your proficiency in [language].'
+  ],
+  'improvement': [
+    'To further develop your performance, you are encouraged to',
+    'A key focus for improvement will be to',
+    'Going forward, you would benefit from',
+    'To strengthen your results in future assessments, focus on',
+    'Your next steps include'
+  ],
+  'closing': [
+    'You are encouraged to continue building on these skills as you progress through the course.',
+    'With continued effort and focus, you are well-placed to achieve strong results in future assessments.',
+    'Your commitment to the language is clear, and you are encouraged to maintain this momentum.',
+    'We look forward to seeing your continued growth as you approach the remaining assessments.'
+  ]
+};
+
+// ─────────────────────────────────────────────────────────────────────────
+// State
+// ─────────────────────────────────────────────────────────────────────────
+let currentISMGKey = null;
+let marks = {};
+let selectedTags = new Set();
+let templates = loadTemplates();
+
+// ─────────────────────────────────────────────────────────────────────────
+// Template persistence
+// ─────────────────────────────────────────────────────────────────────────
+function loadTemplates() {
+  try {
+    const raw = localStorage.getItem('lang_comment_tpl');
+    return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+  } catch { return JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)); }
+}
+function saveTemplates() {
+  try { localStorage.setItem('lang_comment_tpl', JSON.stringify(templates)); } catch {}
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Tab switching
+// ─────────────────────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'templates') renderTemplateEditor();
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Year/Assessment dropdowns
+// ─────────────────────────────────────────────────────────────────────────
+function onLanguageChange() {
+  const lang = document.getElementById('language').value;
+  const itemField = document.getElementById('assessmentItem');
+  if (currentISMGKey && lang) {
+    itemField.placeholder = DEFAULT_ITEMS[currentISMGKey] || '';
+  }
+}
+
+function onYearLevelChange() {
+  const yr = document.getElementById('yearLevel').value;
+  const sel = document.getElementById('assessment');
+  sel.innerHTML = '<option value="">— Select Assessment —</option>';
+  const list = yr === '11' ? YEAR11_ASSESSMENTS : yr === '12' ? YEAR12_ASSESSMENTS : [];
+  list.forEach(a => {
+    const opt = document.createElement('option');
+    opt.value = a;
+    opt.textContent = a;
+    sel.appendChild(opt);
+  });
+  clearCriteria();
+}
+
+function onAssessmentChange() {
+  const a = document.getElementById('assessment').value;
+  if (!a) { clearCriteria(); return; }
+  currentISMGKey = ASSESSMENT_ISMG_MAP[a];
+  marks = {};
+  selectedTags = new Set();
+  renderCriteria();
+  // prefill assessment item
+  const item = document.getElementById('assessmentItem');
+  if (!item.value && currentISMGKey) item.value = DEFAULT_ITEMS[currentISMGKey] || '';
+}
+
+function clearCriteria() {
+  currentISMGKey = null;
+  document.getElementById('criteriaArea').innerHTML = '<div class="empty-state">Select a language, year level and assessment to load criteria.</div>';
+  document.getElementById('scoreSummary').style.display = 'none';
+  document.getElementById('tagsCard').style.display = 'none';
+  document.getElementById('generateRow').style.display = 'none';
+  document.getElementById('commentOutput').style.display = 'none';
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Render criteria
+// ─────────────────────────────────────────────────────────────────────────
+function renderCriteria() {
+  if (!currentISMGKey) return;
+  const ismg = ISMG[currentISMGKey];
+  const area = document.getElementById('criteriaArea');
+  area.innerHTML = '';
+
+  const sec = document.createElement('div');
+  sec.className = 'criteria-section';
+  sec.innerHTML = `
+    <div class="criteria-header">
+      <span>${ismg.name}</span>
+      <span class="weight">${ismg.weight} &nbsp;·&nbsp; ${ismg.description}</span>
+    </div>
+    <div class="criteria-body" id="criteriaBody"></div>
+  `;
+  area.appendChild(sec);
+
+  const body = sec.querySelector('#criteriaBody');
+  ismg.criteria.forEach(c => {
+    marks[c.id] = marks[c.id] || 0;
+    const row = document.createElement('div');
+    row.className = 'criterion-row';
+    row.innerHTML = `
+      <div class="criterion-label">
+        <strong>${c.name}</strong>
+        <span class="descriptor">${c.description}</span>
+        <div class="mark-bar" style="width:200px;margin-top:6px">
+          <div class="mark-bar-fill" id="bar-${c.id}" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="mark-input-wrap">
+        <input type="number" class="mark-input" id="mark-${c.id}"
+          min="0" max="${c.maxMark}" value="${marks[c.id]}"
+          oninput="onMarkInput('${c.id}', ${c.maxMark}, this.value)">
+        <span class="mark-of">/ ${c.maxMark}</span>
+      </div>
+    `;
+    body.appendChild(row);
+  });
+
+  document.getElementById('scoreSummary').style.display = 'flex';
+  updateScore();
+  renderTags();
+  document.getElementById('tagsCard').style.display = 'block';
+  document.getElementById('generateRow').style.display = 'flex';
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Mark inputs
+// ─────────────────────────────────────────────────────────────────────────
+function onMarkInput(id, max, val) {
+  let v = parseInt(val, 10);
+  if (isNaN(v) || v < 0) v = 0;
+  if (v > max) v = max;
+  marks[id] = v;
+  document.getElementById('mark-' + id).value = v;
+  const pct = max > 0 ? (v / max) * 100 : 0;
+  document.getElementById('bar-' + id).style.width = pct + '%';
+  updateScore();
+}
+
+function updateScore() {
+  if (!currentISMGKey) return;
+  const ismg = ISMG[currentISMGKey];
+  let total = 0, scored = 0;
+  ismg.criteria.forEach(c => {
+    total += c.maxMark;
+    scored += (marks[c.id] || 0);
+  });
+  const pct = total > 0 ? Math.round((scored / total) * 100) : 0;
+  document.getElementById('sumScore').textContent = scored;
+  document.getElementById('sumTotal').textContent = total;
+  document.getElementById('sumPct').textContent = pct + '%';
+  const gradeEl = document.getElementById('sumGrade');
+  const grade = pctToGrade(pct);
+  gradeEl.textContent = grade;
+  gradeEl.className = 'score-grade grade-' + grade;
+}
+
+function pctToGrade(pct) {
+  if (pct >= 85) return 'A';
+  if (pct >= 70) return 'B';
+  if (pct >= 55) return 'C';
+  if (pct >= 30) return 'D';
+  return 'E';
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Tags
+// ─────────────────────────────────────────────────────────────────────────
+const TAGS_BY_ISMG = {
+  IA1: {
+    'Comprehension': ['strong literal comprehension','accurate inferred meaning','identified key PACT elements','drew valid conclusions','well-substantiated conclusions'],
+    'Analysis & Evaluation': ['effective analysis','discerning evaluation','justified with evidence','multiple pieces of evidence','perceptive interpretation'],
+    'Target Language Response': ['minor errors in target language','some errors in target language','accurate use of vocabulary','grammatical accuracy','appropriate register'],
+    'Areas for Growth': ['limited textual evidence cited','conclusions not fully substantiated','errors affecting meaning','limited PACT identification','single piece of evidence used']
+  },
+  IA2: {
+    'Task Coverage': ['all three focuses addressed','two focuses addressed','one focus addressed','thorough engagement with text type'],
+    'Language Elements (Written)': ['wide range of vocabulary','wide range of grammar','consistent register','minor errors only','some errors present','repetitive vocabulary'],
+    'Communication (Written)': ['discerning synthesis of ideas','effective sequencing','well-justified perspectives','appropriate to text type','some justification present'],
+    'Spoken Language Elements': ['clear pronunciation','accurate intonation','wide spoken vocabulary','appropriate spoken register'],
+    'Spoken Communication': ['spontaneous and proficient','effective conversational exchange','some proficiency demonstrated','rehearsed responses noted'],
+    'Areas for Growth': ['register inconsistency','grammar errors impeding meaning','limited vocabulary range','spoken hesitation noted','text type conventions not followed']
+  },
+  IA3: {
+    'Stimulus Synthesis': ['all three stimuli synthesised','two stimuli synthesised','own perspective clearly identified','range of perspectives included'],
+    'Language Elements': ['wide range of vocabulary','wide range of grammar','consistent register','minor errors only','some errors present'],
+    'Communication (Presentation)': ['discerning selection and synthesis','well-developed perspectives','effective sequencing','some sequencing evident'],
+    'Interview Language': ['wide spoken vocabulary','clear pronunciation and intonation','accurate grammar in interview','appropriate register'],
+    'Interview Communication': ['proficient and spontaneous','developed and sustained communication','some proficiency in interview','rehearsed responses noted'],
+    'Areas for Growth': ['interview development limited','stimulus synthesis incomplete','limited perspective range','vocabulary repetition noted']
+  },
+  EA: {
+    'Receptive Skills': ['strong comprehension in English','perceptive PACT analysis','valid conclusions with evidence','target language comprehension accurate'],
+    'Productive — Writing': ['well-structured written response','complex language elements used','appropriate to text type','minor errors in writing'],
+    'Productive — Speaking': ['clear and accurate pronunciation','discerning spoken communication','wide spoken vocabulary','spontaneous and proficient'],
+    'Areas for Growth': ['receptive errors affecting analysis','productive vocabulary limited','spoken accuracy inconsistent','written register inconsistent']
+  }
+};
+
+function renderTags() {
+  if (!currentISMGKey) return;
+  const tagDef = TAGS_BY_ISMG[currentISMGKey] || {};
+  const area = document.getElementById('tagsArea');
+  area.innerHTML = '';
+  Object.entries(tagDef).forEach(([group, tags]) => {
+    const g = document.createElement('div');
+    g.className = 'tags-group';
+    g.innerHTML = `<div class="tags-group-label">${group}</div><div class="tags-wrap"></div>`;
+    const wrap = g.querySelector('.tags-wrap');
+    tags.forEach(t => {
+      const el = document.createElement('span');
+      el.className = 'tag' + (selectedTags.has(t) ? ' selected' : '');
+      el.textContent = t;
+      el.onclick = () => {
+        if (selectedTags.has(t)) { selectedTags.delete(t); el.classList.remove('selected'); }
+        else { selectedTags.add(t); el.classList.add('selected'); }
+      };
+      wrap.appendChild(el);
+    });
+    area.appendChild(g);
+  });
+}
+
+
+
+// ─────────────────────────────────────────────────────────────────────────
+// Comment generation
+// ─────────────────────────────────────────────────────────────────────────
+async function generateComment() {
+  const name     = document.getElementById('studentName').value.trim() || 'This student';
+  const language = document.getElementById('language').value || 'the target language';
+  const yr       = document.getElementById('yearLevel').value;
+  const assess   = document.getElementById('assessment').value;
+  const item     = document.getElementById('assessmentItem').value.trim();
+  const notes    = document.getElementById('teacherNotes').value.trim();
+  const improve  = document.getElementById('improvementFocus').value.trim();
+
+
+  if (!currentISMGKey) { alert('Please select an assessment first.'); return; }
+
+  const ismg = ISMG[currentISMGKey];
+  let totalMarks = 0, totalPossible = 0;
+  // Friendly student-facing names for each criterion
+  const FRIENDLY_NAMES = {
+    ia1_q1:        'your ability to identify and analyse purpose, audience, context and tone (Question 1)',
+    ia1_q2:        'your ability to identify and analyse purpose, audience, context and tone (Question 2)',
+    ia1_q3:        'your analysis and evaluation of the stimulus texts (Question 3)',
+    ia1_q4:        'your ability to respond in the target language with analysis and evidence (Question 4)',
+    ia1_q5:        'your ability to respond in the target language with analysis and evidence (Question 5)',
+    ia2_rc:        'your coverage of the required focuses in the written response',
+    ia2_le:        'your use of language elements in writing (vocabulary, grammar and register)',
+    ia2_comm:      'your written communication (selection, sequencing and synthesis of ideas)',
+    ia2_spoken_le: 'your use of language elements in the spoken component (vocabulary, grammar, pronunciation and register)',
+    ia2_spoken_comm:'your spoken communication (spontaneity and proficiency in conversation)',
+    ia3_rc:        'your synthesis of stimulus texts and identification of perspectives',
+    ia3_le:        'your use of language elements in the presentation (vocabulary, grammar and register)',
+    ia3_comm:      'your communication in the presentation (selection, sequencing and synthesis of ideas)',
+    ia3_int_le:    'your use of language elements in the interview (vocabulary, grammar, pronunciation and register)',
+    ia3_int_comm:  'your communication in the interview (spontaneity and proficiency)',
+    ea_q1:         'your analysis and evaluation of stimulus texts in English',
+    ea_q2:         'your analysis and evaluation of stimulus texts in the target language',
+    ea_written:    'your written production (language elements and communication)',
+    ea_spoken:     'your spoken production (language elements and communication)'
+  };
+
+  const criteriaDetails = ismg.criteria.map(c => {
+    const m = marks[c.id] || 0;
+    totalMarks += m;
+    totalPossible += c.maxMark;
+    const pct = Math.round((m / c.maxMark) * 100);
+    let level = 'satisfactory';
+    if (pct >= 85) level = 'excellent';
+    else if (pct >= 70) level = 'strong';
+    else if (pct >= 55) level = 'satisfactory';
+    else if (pct >= 30) level = 'developing';
+    else level = 'limited';
+    return { name: FRIENDLY_NAMES[c.id] || c.name, mark: m, max: c.maxMark, pct, level, descriptor: c.description };
+  });
+  const overallPct  = Math.round((totalMarks / totalPossible) * 100);
+  const overallGrade = pctToGrade(overallPct);
+  const tagList = Array.from(selectedTags).join(', ');
+
+  const btn = document.getElementById('generateBtn');
+  btn.innerHTML = '<span class="spinner"></span> Generating…';
+  btn.disabled = true;
+
+  // Build a rich prompt for the API
+  const prompt = `You are an experienced senior Languages teacher writing a formal assessment comment directed at the student. 
+The comment is written in second person (you/your) — the teacher speaking directly to the student.
+The comment must be professional, specific, and directly reference the QCAA ISMG criteria.
+
+STUDENT DETAILS:
+- Name: ${name}
+- Language studied: ${language}
+- Year level: Year ${yr}
+- Assessment: ${assess} (${item || ismg.name})
+- Overall mark: ${totalMarks}/${totalPossible} (${overallPct}%) — Grade ${overallGrade}
+
+ISMG CRITERION MARKS:
+${criteriaDetails.map(c => `- ${c.name}: ${c.mark}/${c.max} (${c.pct}%) — ${c.level}`).join('\n')}
+
+TEACHER'S SELECTED OBSERVATIONS (incorporate these naturally):
+${tagList || '(none selected)'}
+
+TEACHER'S ADDITIONAL NOTES:
+${notes || '(none)'}
+
+IMPROVEMENT FOCUS:
+${improve || '(none specified)'}
+
+WRITING INSTRUCTIONS:
+1. Write EXACTLY two paragraphs.
+2. Address the student directly using "you" and "your" throughout — never use third-person pronouns (he/she/they). You may use the student's name once at the start of the first paragraph, then switch to "you/your".
+3. Paragraph 1: Acknowledge the student's STRENGTHS, referencing specific criterion names and performance levels naturally. Mention the task type and subject.
+4. Paragraph 2: Identify areas for development/growth with specific, actionable advice linked to the ISMG criteria. End with an encouraging, forward-looking statement directed at the student.
+5. Tone: warm, professional, formal school report style. Australian English spelling.
+6. Do NOT use bullet points. Write in flowing prose only.
+7. Keep total length to 120–170 words.
+8. Do NOT include a heading, label or any preamble — just the two paragraphs.`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await response.json();
+    const text = data.content?.map(b => b.text || '').join('').trim() || 'Error generating comment.';
+
+    const out = document.getElementById('commentText');
+    out.textContent = text;
+    out.contentEditable = 'false';
+    document.getElementById('editBtn').textContent = '✏️ Edit';
+    document.getElementById('commentOutput').style.display = 'block';
+    document.getElementById('commentOutput').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (e) {
+    alert('Error generating comment. Please check your connection and try again.');
+  } finally {
+    btn.innerHTML = '✨ Generate Comment';
+    btn.disabled = false;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Utility actions
+// ─────────────────────────────────────────────────────────────────────────
+function copyComment() {
+  const text = document.getElementById('commentText').innerText || '';
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => showToast('✓ Copied to clipboard'));
+}
+
+function makeEditable() {
+  const el = document.getElementById('commentText');
+  const btn = document.getElementById('editBtn');
+  if (el.contentEditable === 'true') {
+    el.contentEditable = 'false';
+    btn.textContent = '✏️ Edit';
+  } else {
+    el.contentEditable = 'true';
+    el.focus();
+    btn.textContent = '✓ Done';
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function fillTest() {
+  document.getElementById('studentName').value = 'Hana Kimura';
+  document.getElementById('language').value = 'Japanese';
+  document.getElementById('yearLevel').value = '11';
+  onYearLevelChange();
+  setTimeout(() => {
+    document.getElementById('assessment').value = 'FA1';
+    onAssessmentChange();
+    setTimeout(() => {
+      document.getElementById('assessmentItem').value = 'Examination — short response';
+      if (currentISMGKey) {
+        ISMG[currentISMGKey].criteria.forEach(c => {
+          const v = Math.floor(c.maxMark * 0.78);
+          onMarkInput(c.id, c.maxMark, v);
+        });
+      }
+      document.getElementById('teacherNotes').value = 'Hana demonstrated careful preparation and engaged thoughtfully with the stimulus texts.';
+      document.getElementById('improvementFocus').value = 'Expand range of grammar structures used in target language responses; work towards two pieces of supporting evidence per response.';
+    }, 100);
+  }, 100);
+}
+
+function clearAll() {
+  document.getElementById('studentName').value = '';
+  document.getElementById('language').value = '';
+  document.getElementById('yearLevel').value = '';
+  document.getElementById('assessment').innerHTML = '<option value="">— Select Assessment —</option>';
+  document.getElementById('assessmentItem').value = '';
+  document.getElementById('teacherNotes').value = '';
+  document.getElementById('improvementFocus').value = '';
+  marks = {};
+  selectedTags = new Set();
+  clearCriteria();
+  document.getElementById('commentOutput').style.display = 'none';
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Template Editor
+// ─────────────────────────────────────────────────────────────────────────
+function renderTemplateEditor() {
+  const groups = ['opening-high','opening-mid','opening-low','improvement','closing'];
+  groups.forEach(g => {
+    const container = document.getElementById('tpl-' + g);
+    if (!container) return;
+    container.innerHTML = '';
+    (templates[g] || []).forEach((phrase, i) => {
+      const row = document.createElement('div');
+      row.className = 'tpl-item';
+      row.innerHTML = `
+        <input type="text" value="${phrase.replace(/"/g,'&quot;')}" oninput="templates['${g}'][${i}] = this.value">
+        <button class="tpl-remove" onclick="tplRemove('${g}', ${i})" title="Remove">✕</button>
+      `;
+      container.appendChild(row);
+    });
+  });
+}
+
+function tplAdd(group) {
+  if (!templates[group]) templates[group] = [];
+  templates[group].push('');
+  renderTemplateEditor();
+}
+
+function tplRemove(group, index) {
+  templates[group].splice(index, 1);
+  renderTemplateEditor();
+}
+
+function saveTpl() {
+  saveTemplates();
+  showToast('✓ Templates saved');
+}
+
+function resetTpl() {
+  if (!confirm('Reset all templates to defaults?')) return;
+  templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+  saveTemplates();
+  renderTemplateEditor();
+  showToast('✓ Templates reset');
+}
+</script>
+</body>
+</html>
